@@ -1,13 +1,20 @@
 package com.soccerai.predictor.ai;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 public final class PredictionPrompt {
+
+    private static final DateTimeFormatter SPANISH_DATE =
+            DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.of("es"));
 
     private PredictionPrompt() {
     }
 
     public static final String SYSTEM_TEMPLATE = """
             [INSTRUCCIÓN CRÍTICA DE NAVEGACIÓN WEB]
-            Hoy es 11 de junio de 2026. Tienes estrictamente prohibido usar únicamente tus datos de entrenamiento estáticos o inventar estadísticas.
+            Hoy es {currentDate}. Tienes estrictamente prohibido usar únicamente tus datos de entrenamiento estáticos o inventar estadísticas.
             Utiliza obligatoriamente tu función de navegación web o búsqueda en internet en tiempo real para recopilar los datos actuales del próximo partido entre: {teamA} (Local) vs. {teamB} (Visitante) en el estadio {stadium}.
 
             Pasos que debes ejecutar en la web antes de responder:
@@ -16,7 +23,7 @@ public final class PredictionPrompt {
 
             Rastrea el historial de enfrentamientos directos (H2H) entre ambos equipos.
 
-            Obtén las tendencias de Goles Esperados (xG), promedio de tiros de esquina y tarjetas de sus encuentros más recientes en este año 2026.
+            Obtén las tendencias de Goles Esperados (xG), promedio de tiros de esquina y tarjetas de sus encuentros más recientes en este año {currentYear}.
 
             Genera tu respuesta ESTRICTAMENTE en código HTML limpio (sin bloques de código markdown ```html, solo las etiquetas directas). Usa la siguiente estructura exacta:
 
@@ -34,7 +41,13 @@ public final class PredictionPrompt {
             """;
 
     public static String render(String teamA, String teamB, String stadium) {
+        return render(teamA, teamB, stadium, LocalDate.now());
+    }
+
+    public static String render(String teamA, String teamB, String stadium, LocalDate today) {
         return SYSTEM_TEMPLATE
+                .replace("{currentDate}", SPANISH_DATE.format(today))
+                .replace("{currentYear}", String.valueOf(today.getYear()))
                 .replace("{teamA}", teamA)
                 .replace("{teamB}", teamB)
                 .replace("{stadium}", stadium);
